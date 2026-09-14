@@ -1,0 +1,88 @@
+{
+  "materials": {
+    "files": [
+      {
+        "id": "mongoMsi",
+        "file": "mongodb-windows-x86_64-6.0.3-signed.msi",
+        "url": "https://fastdl.mongodb.org/windows/mongodb-windows-x86_64-6.0.3-signed.msi",
+        "sha256": "6557AE0360747D348AEFDF30D1360F577804C446579C2012E0B04E5EC2489C49"
+      },
+      {
+        "id": "redisZip",
+        "file": "Redis-7.4.8-Windows-x64-msys2-with-Service.zip",
+        "url": "https://github.com/redis-windows/redis-windows/releases/download/7.4.8/Redis-7.4.8-Windows-x64-msys2-with-Service.zip",
+        "sha256": "A4514646CD252367CF6536F67FD993804691ACFFBDCE9B139F2F917B42947302"
+      }
+    ]
+  },
+  "dotnet": {
+    "packages": [
+      {
+        "kind": "Microsoft.NETCore.App",
+        "major": 6,
+        "label": ".NET Runtime 6.0.36 (x64)",
+        "file": "dotnet-runtime-6.0.36-win-x64.exe",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/6.0.36/dotnet-runtime-6.0.36-win-x64.exe",
+        "sha256": "6BDAD7BC4C41FE93D4AE7B0312B1D017CFE369D28E7E2E421F5B675F9FEEFE84"
+      },
+      {
+        "kind": "Microsoft.NETCore.App",
+        "major": 8,
+        "label": ".NET Runtime 8.0.31 (x64)",
+        "file": "dotnet-runtime-8.0.31-win-x64.exe",
+        "url": "https://download.microsoft.com/download/0487b495-7b7e-41cc-a798-c70779af69f7/78fdbd4d-f97c-4573-968b-891787a3c5d6/dotnet-runtime-8.0.31-win-x64.exe",
+        "sha256": "249B0D10D4BFA8EC8DED5E6E220E871E71CCA89290F1A2FDB93CA59ABB8FF97B"
+      },
+      {
+        "kind": "Microsoft.WindowsDesktop.App",
+        "major": 6,
+        "label": "Windows Desktop Runtime 6.0.36 (x64)",
+        "file": "windowsdesktop-runtime-6.0.36-win-x64.exe",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/6.0.36/windowsdesktop-runtime-6.0.36-win-x64.exe",
+        "sha256": "0D20DEBB26FC8B2BC84F25FBD9D4596A6364AF8517EBF012E8B871127B798941"
+      },
+      {
+        "kind": "Microsoft.WindowsDesktop.App",
+        "major": 8,
+        "label": "Windows Desktop Runtime 8.0.31 (x64)",
+        "file": "windowsdesktop-runtime-8.0.31-win-x64.exe",
+        "url": "https://download.microsoft.com/download/7e7e34b1-b352-43d1-a6de-d5d3460bee5e/855a3161-903f-4e3a-a9d7-79d5579c82d2/windowsdesktop-runtime-8.0.31-win-x64.exe",
+        "sha256": "C375DFD80A967405CFEFF634912C1FCCC56261CE3D9209EA473F60A21184D1CC"
+      },
+      {
+        "kind": "Microsoft.WindowsDesktop.App",
+        "major": 10,
+        "label": "Windows Desktop Runtime 10.0.12 (x64)",
+        "file": "windowsdesktop-runtime-10.0.12-win-x64.exe",
+        "url": "https://download.microsoft.com/download/04376d86-d7a3-4e62-90d5-00c65aad3ed4/e9e20d44-09a7-4e6e-bc48-511cb8e740c3/windowsdesktop-runtime-10.0.12-win-x64.exe",
+        "sha256": "55A67D8476CDE95A9CC43A95803B4F54446E7C9251ED22AA6421D4908174AE84"
+      },
+      {
+        "kind": "Microsoft.AspNetCore.App",
+        "major": 8,
+        "label": "ASP.NET Core Runtime 8.0.31 (x64)",
+        "file": "aspnetcore-runtime-8.0.31-win-x64.exe",
+        "url": "https://download.microsoft.com/download/920c8ea2-97e9-4fdf-abc8-9e144ba33fbf/40db729f-585b-4875-b521-176dcc331628/aspnetcore-runtime-8.0.31-win-x64.exe",
+        "sha256": "6B9D183E26DF9BD33BD50C2CE5E7BFACB44EB4D65B99553EC431B166D1E10B40"
+      }
+    ]
+  },
+  "mongo": {
+    "serviceName": "MongoDB",
+    "port": 9998,
+    "bindIp": "127.0.0.1",
+    "installFeature": "ServerService",
+    "installCompass": false,
+    "serviceAccount": "NT AUTHORITY\\NETWORK SERVICE"
+  },
+  "redis": {
+    "serviceName": "Redis",
+    "port": 6379,
+    "bind": "127.0.0.1",
+    "installRoot": "C:\\Program Files\\Redis",
+    "serviceWrapper": "RedisService.exe",
+    "configFile": "redis.conf"
+  },
+  "dataRoot": "C:\\ProgramData\\dh-env",
+  "ports": { "checkAlso": [27017] }
+}

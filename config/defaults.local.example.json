@@ -1,0 +1,13 @@
+{
+  "_comment": "本机覆盖配置示例：复制为 defaults.local.json（已被 .gitignore 忽略）。只需写要覆盖的字段。",
+
+  "project": {
+    "root": "D:\\path\\to\\your\\project",
+    "configFiles": [
+      "relative\\path\\to\\config.json"
+    ],
+    "generatedConfigFiles": [],
+    "mongoField": "your_mongo_field",
+    "redisField": "your_redis_field"
+  }
+}

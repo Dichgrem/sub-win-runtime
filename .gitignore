@@ -1,0 +1,13 @@
+# ---- local overrides (machine specific, never commit) ----
+config/defaults.local.json
+
+# ---- build artifacts (never commit the materials) ----
+payload/
+dist/
+tools/
+*.log
+
+# ---- OS noise ----
+Thumbs.db
+desktop.ini
+.DS_Store
