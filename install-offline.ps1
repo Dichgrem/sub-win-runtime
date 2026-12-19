@@ -10,7 +10,7 @@
       -Only <folders>   explicit comma-separated payload folders (used by installer.iss,
                         e.g. "Microsoft.VCRedist.2015+.x86,Microsoft.VSTOR,dotnet")
       -FromPayload      install whatever folders exist in .\payload
-      (neither)         core 13 components, plus -IncludeDirectX / -IncludeDotNet
+      (neither)         core 13 components, plus -IncludeDirectX / -IncludeDotNet / -IncludeWebView2
 
     With -ProgressFile, machine-readable progress is appended for the GUI installer:
         TOTAL|<n>  BEGIN|<name>  DONE|<name>  FAIL|<name>  FINISH|<failCount>
@@ -32,12 +32,13 @@
 
 .PARAMETER Only
     Comma-separated payload folder names to install; "dotnet" expands to all .NET sub-packages,
-    "DirectX" to the legacy DirectX redist.
+    "DirectX" to the legacy DirectX redist, "WebView2" to the WebView2 Evergreen installer.
 #>
 [CmdletBinding()]
 param(
     [switch]$IncludeDirectX,
     [switch]$IncludeDotNet,
+    [switch]$IncludeWebView2,
     [switch]$Quiet,
     [string]$ProgressFile,
     [switch]$FromPayload,
@@ -86,7 +87,7 @@ function Invoke-InstallerStep {
     $p = Start-Process -FilePath $exe.FullName -ArgumentList $Step.Args -Wait -PassThru -NoNewWindow
     $code = $p.ExitCode
     # 0 = ok, 1638/1641/1645 = already installed / superseded, 3010 = ok but reboot needed
-    if ($code -in 0, 1638, 1641, 1645, 3010) {
+    if ($code -in 0, 1638, 1641, 1645, 3010, -2147219416, -2147219187) {
         if ($code -eq 3010) { Write-Log ("       ok (exit {0}, reboot pending)" -f $code) 'Green' }
         else { Write-Log '       ok' 'Green' }
         $script:okCount++
@@ -166,6 +167,11 @@ function Add-StepForFolder {
         return
     }
 
+    if ($Folder -eq 'WebView2') {
+        $script:steps += @{ Kind = 'pkg'; Name = 'Microsoft Edge WebView2 Runtime'; Folder = 'WebView2'; Args = @('/silent', '/install') }
+        return
+    }
+
     if ($coreLookup.ContainsKey($Folder)) {
         $i = $coreLookup[$Folder]
         $script:steps += @{ Kind = 'pkg'; Name = $i.Name; Folder = $i.Folder; Args = $i.Args }
@@ -200,12 +206,14 @@ elseif ($FromPayload) {
         if (Test-Path (Join-Path $payload $i.Folder)) { Add-StepForFolder $i.Folder }
     }
     Add-StepForFolder 'dotnet'
+    if (Test-Path (Join-Path $payload 'WebView2')) { Add-StepForFolder 'WebView2' }
     if (Test-Path (Join-Path $payload 'DirectX\directx_Jun2010_redist.exe')) { Add-StepForFolder 'DirectX' }
 }
 else {
     foreach ($i in $core) { Add-StepForFolder $i.Folder }
     if ($IncludeDotNet) { Add-StepForFolder 'dotnet' }
     if ($IncludeDirectX) { Add-StepForFolder 'DirectX' }
+    if ($IncludeWebView2) { Add-StepForFolder 'WebView2' }
 }
 
 if ($steps.Count -eq 0) {

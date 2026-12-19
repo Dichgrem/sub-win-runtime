@@ -16,7 +16,8 @@
 [CmdletBinding()]
 param(
     [switch]$IncludeDirectX,
-    [switch]$IncludeDotNet
+    [switch]$IncludeDotNet,
+    [switch]$IncludeWebView2
 )
 
 $ErrorActionPreference = 'Stop'
@@ -62,9 +63,12 @@ $defs = @()
 $hasDotNet = (Test-Path (Join-Path $root 'payload\dotnet')) -and
 (Get-ChildItem (Join-Path $root 'payload\dotnet') -Recurse -Filter *.exe -ErrorAction SilentlyContinue)
 $hasDirectX = Test-Path (Join-Path $root 'payload\DirectX\directx_Jun2010_redist.exe')
+$hasWebView2 = (Test-Path (Join-Path $root 'payload\WebView2')) -and
+(Get-ChildItem (Join-Path $root 'payload\WebView2') -Filter *.exe -ErrorAction SilentlyContinue)
 
 if ($IncludeDirectX -or $hasDirectX) { $defs += '/DINCLUDE_DIRECTX' }
 if ($IncludeDotNet -or $hasDotNet) { $defs += '/DINCLUDE_DOTNET' }
+if ($IncludeWebView2 -or $hasWebView2) { $defs += '/DINCLUDE_WEBVIEW2' }
 
 Write-Host 'compiling offline installer...' -ForegroundColor Yellow
 & $iscc @defs (Join-Path $root 'installer.iss')

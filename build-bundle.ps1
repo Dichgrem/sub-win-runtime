@@ -8,12 +8,14 @@
     .\build-bundle.ps1                              # core only (VC++ 2005-2022 + VSTOR)
     .\build-bundle.ps1 -IncludeDotNet               # + .NET 6/8/10 runtimes
     .\build-bundle.ps1 -IncludeDirectX              # + legacy DirectX (June 2010, 95 MB)
-    .\build-bundle.ps1 -IncludeDirectX -IncludeDotNet -Force
+    .\build-bundle.ps1 -IncludeWebView2             # + Microsoft Edge WebView2 Runtime (x64)
+    .\build-bundle.ps1 -IncludeDirectX -IncludeDotNet -IncludeWebView2 -Force
 #>
 [CmdletBinding()]
 param(
     [switch]$IncludeDirectX,
     [switch]$IncludeDotNet,
+    [switch]$IncludeWebView2,
     [switch]$Force
 )
 
@@ -72,6 +74,20 @@ if ($IncludeDirectX) {
         Write-Host "`n--- extra: legacy DirectX (June 2010, ~96 MB) ---" -ForegroundColor Yellow
         $url = 'https://download.microsoft.com/download/8/4/a/84a35bf1-dafe-4ae8-82af-ad2ae20b6b14/directx_Jun2010_redist.exe'
         Invoke-WebRequest -Uri $url -OutFile $dxFile -UseBasicParsing
+    }
+}
+
+if ($IncludeWebView2) {
+    Write-Host "`n--- extra: Microsoft Edge WebView2 Runtime (x64) ---" -ForegroundColor Yellow
+    $wvDir = Join-Path $payload 'WebView2'
+    New-Item -ItemType Directory -Force -Path $wvDir | Out-Null
+    $existing = Get-ChildItem $wvDir -Filter *.exe -ErrorAction SilentlyContinue
+    if ($existing -and -not $Force) {
+        Write-Host '  skip (exists): Microsoft.EdgeWebView2Runtime' -ForegroundColor DarkGray
+    } else {
+        Write-Host '  downloading: Microsoft.EdgeWebView2Runtime' -ForegroundColor Cyan
+        winget download --exact --id 'Microsoft.EdgeWebView2Runtime' --architecture x64 `
+            --download-directory $wvDir --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Null
     }
 }
 

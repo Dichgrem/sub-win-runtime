@@ -56,6 +56,9 @@ Name: "dotnet"; Description: ".NET 运行时 (6 / 8 / 10)"; Types: full
 #ifdef INCLUDE_DIRECTX
 Name: "directx"; Description: "legacy DirectX 9/10/11 (June 2010)"; Types: full
 #endif
+#ifdef INCLUDE_WEBVIEW2
+Name: "webview2"; Description: "Microsoft Edge WebView2 Runtime"; Types: full
+#endif
 
 [Files]
 Source: "install-offline.ps1"; DestDir: "{app}"; Flags: ignoreversion
@@ -79,6 +82,9 @@ Source: "payload\dotnet\*"; DestDir: "{app}\payload\dotnet"; Components: dotnet;
 #endif
 #ifdef INCLUDE_DIRECTX
 Source: "payload\DirectX\*"; DestDir: "{app}\payload\DirectX"; Components: directx; Excludes: "*.yaml"; Flags: recursesubdirs createallsubdirs
+#endif
+#ifdef INCLUDE_WEBVIEW2
+Source: "payload\WebView2\*"; DestDir: "{app}\payload\WebView2"; Components: webview2; Excludes: "*.yaml"; Flags: recursesubdirs createallsubdirs
 #endif
 
 [InstallDelete]
@@ -182,6 +188,10 @@ begin
 #ifdef INCLUDE_DIRECTX
   if WizardIsComponentSelected('directx') then
     Result := AddFolder(Result, 'DirectX');
+#endif
+#ifdef INCLUDE_WEBVIEW2
+  if WizardIsComponentSelected('webview2') then
+    Result := AddFolder(Result, 'WebView2');
 #endif
 end;
 

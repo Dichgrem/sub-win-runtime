@@ -15,7 +15,7 @@
 
 | 项       | 说明                                                           |
 | -------- | -------------------------------------------------------------- |
-| 产物大小 | 核心约 126 MB；若打包了 .NET/DirectX 约 444 MB                 |
+| 产物大小 | 核心约 126 MB；打包全部可选（.NET/DirectX/WebView2）约 726 MB |
 | 安装日志 | `%ProgramData%\WindowsRuntimesOffline\install.log`             |
 | 安装位置 | 装完**不留任何文件**（仅运行时由系统维护；本工具自身不占目录） |
 
@@ -27,6 +27,7 @@
 | VSTO 4.0          | Visual Studio Tools for Office Runtime                                            | ✅ 勾选 |
 | .NET 运行时       | .NET 6 / 8 / 10 runtime + desktop（需 payload 含 `dotnet/`）                      | 需打包  |
 | legacy DirectX    | DirectX 9/10/11（June 2010 完整包，需 payload 含 `DirectX/`）                     | 需打包  |
+| WebView2 Runtime  | Microsoft Edge WebView2 Evergreen Runtime x64（需 payload 含 `WebView2/`）         | 需打包  |
 
 - 安装类型：**完整安装** / **推荐安装（VC++ + VSTO）** / **自定义安装**
 - **未勾选的组件不会被解包，也不会安装**；每次安装前会自动清空上次残留的 payload
@@ -48,6 +49,7 @@
 .\install-online.ps1 -IncludeDirectX        # + legacy DirectX
 .\install-online.ps1 -IncludeDotNetRuntimes # + .NET 6/8/10
 .\install-online.ps1 -IncludeDotNet35       # + 启用 .NET Framework 3.5（DISM）
+.\install-online.ps1 -IncludeWebView2       # + Microsoft Edge WebView2 Runtime
 ```
 
 ### 脚本一览
@@ -67,13 +69,14 @@
 | ----------------- | ------------------------------------------------------------------------------ | ------------ | --------- |
 | `-IncludeDirectX` | legacy DirectX 9/10/11（June 2010 完整包）                                     | +95.6 MB     | ≈ +96 MB  |
 | `-IncludeDotNet`  | .NET 6/8/10（Runtime 6/8、DesktopRuntime 6/8/10、AspNetCore 8，共 6 个安装器） | +232.1 MB    | ≈ +232 MB |
+| `-IncludeWebView2` | Microsoft Edge WebView2 Runtime（Evergreen x64 单独安装器）                  | +281.5 MB    | ≈ +282 MB |
 
 > 不打包对应载荷，组件选择页里就不会出现该选项。`build-installer.ps1` 会自动探测 `payload/` 内容，无需重复传参。
 
 ### 验证
 
 ```powershell
-# 内层安装器签名（核心 13 项；勾选可选组件后共 20 项，期望全部 Valid / CN=Microsoft Corporation）
+# 内层安装器签名（核心 13 项；勾选全部可选后共 21 项，期望全部 Valid / CN=Microsoft Corporation）
 Get-ChildItem payload -Recurse -Filter *.exe |
   Get-AuthenticodeSignature | Select Status, @{n='Signer';e={$_.SignerCertificate.Subject}}
 
@@ -88,8 +91,8 @@ Get-Content "$env:ProgramData\WindowsRuntimesOffline\install.log" -Tail 10
 
 | 问题                        | 说明                                                                                                                                                                                           |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "未知发布者"提示            | 外层安装器无代码签名证书；内层安装器（核心 13 项 / 含可选共 20 项）均为微软签名。可配证书 + Inno `SignTool` 消除                                                                               |
-| 产物是 126 MB 还是 444 MB？ | 取决于打包内容：核心（VC++ + VSTO）≈ 126 MB；含 .NET（232 MB）+ DirectX（96 MB）≈ 444 MB                                                                                                       |
+| "未知发布者"提示            | 外层安装器无代码签名证书；内层安装器（核心 13 项 / 含全部可选共 21 项）均为微软签名。可配证书 + Inno `SignTool` 消除                                                                             |
+| 产物是 126 MB 还是 726 MB？ | 取决于打包内容：核心（VC++ + VSTO）≈ 126 MB；含 .NET（232 MB）+ DirectX（96 MB）+ WebView2（282 MB）≈ 726 MB                                                                                   |
 | 重复运行                    | 安全。MSI/Burn 自带版本检测，已装即秒退                                                                                                                                                        |
 | .NET Framework 3.5          | 安装器暂不集成；需 Windows 安装介质或 Windows 更新：`DISM /Online /Enable-Feature /FeatureName:NetFx3 /All /LimitAccess /Source:X:\sources\sxs`                                                |
 | 卸载                        | **本工具不注册卸载项**（Geek/控制面板里不会多出一项），安装后也不留目录；各组件自带官方条目，各自卸载即可                                                                                      |
@@ -111,7 +114,7 @@ Get-Content "$env:ProgramData\WindowsRuntimesOffline\install.log" -Tail 10
 ### 命令
 
 ```powershell
-.\build-bundle.ps1 [-Force] [-IncludeDirectX] [-IncludeDotNet]   # → payload/
+.\build-bundle.ps1 [-Force] [-IncludeDirectX] [-IncludeDotNet] [-IncludeWebView2]   # → payload/
 .\build-installer.ps1                                            # → dist\windows-runtimes-<日期>.exe
 ```
 
@@ -161,6 +164,7 @@ Get-Content "$env:ProgramData\WindowsRuntimesOffline\install.log" -Tail 10
 | `Microsoft.VSTOR`                       | VS Tools for Office Runtime 4.0 | exe       |
 | `Microsoft.DirectX`                     | legacy DirectX 9/10/11（可选）  | SFX       |
 | `Microsoft.DotNet.*`                    | .NET 6/8/10（可选，6 个安装器） | exe       |
+| `Microsoft.EdgeWebView2Runtime`         | WebView2 Runtime（可选）        | exe       |
 
 ### 静默参数
 
@@ -174,6 +178,7 @@ Get-Content "$env:ProgramData\WindowsRuntimesOffline\install.log" -Tail 10
 | VSTO 4.0                            | `/q /norestart`                                         |
 | DirectX                             | `/Q /T:<tmp>` → `DXSETUP.exe /silent`                   |
 | .NET 6/8/10                         | `/install /quiet /norestart`                            |
+| WebView2 Runtime                    | `/silent /install`                                      |
 
 ### 退出码
 
@@ -189,7 +194,7 @@ Get-Content "$env:ProgramData\WindowsRuntimesOffline\install.log" -Tail 10
 | 路径                                    | 说明                             |
 | --------------------------------------- | -------------------------------- |
 | `payload/<PackageId>/`                  | 官方安装器 + manifest（`.yaml`） |
-| `payload/dotnet/`、`payload/DirectX/`   | 可选载荷                         |
+| `payload/dotnet/`、`payload/DirectX/`、`payload/WebView2/` | 可选载荷                         |
 | `dist/windows-runtimes-<日期>.exe`      | 单文件安装器                     |
 | `assets/app.ico`                        | 图标（构建时嵌入 exe）           |
 | `%ProgramData%\WindowsRuntimesOffline\` | 安装日志（目标机上）             |

@@ -13,6 +13,7 @@
       Legacy DirectX 9/10/11 (d3dx9_43.dll ...)                      -> Microsoft.DirectX
       .NET Framework 3.5 (DISM)                                      -> -IncludeDotNet35
       .NET modern runtimes 6/8/10                                    -> -IncludeDotNetRuntimes
+      Microsoft Edge WebView2 Runtime                                -> -IncludeWebView2
     Not needed on Windows 10/11 (bundle carries them only for Win7/8):
       UCRT updates KB3118401 / KB2999226                             -> inbox on Win10+
 
@@ -33,7 +34,8 @@
 param(
     [switch]$IncludeDirectX,
     [switch]$IncludeDotNet35,
-    [switch]$IncludeDotNetRuntimes
+    [switch]$IncludeDotNetRuntimes,
+    [switch]$IncludeWebView2
 )
 
 $ErrorActionPreference = 'Continue'
@@ -67,6 +69,7 @@ $core = @(
 )
 
 if ($IncludeDirectX) { $core += 'Microsoft.DirectX' }
+if ($IncludeWebView2) { $core += 'Microsoft.EdgeWebView2Runtime' }
 if ($IncludeDotNetRuntimes) {
     $core += @(
         'Microsoft.DotNet.Runtime.6', 'Microsoft.DotNet.Runtime.8',

@@ -22,7 +22,7 @@ jobs:
       - name: Build payload and installer
         shell: pwsh
         run: |
-          ./build-bundle.ps1 -IncludeDirectX -IncludeDotNet
+          ./build-bundle.ps1 -IncludeDirectX -IncludeDotNet -IncludeWebView2
           ./build-installer.ps1
 
       - name: Locate installer

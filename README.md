@@ -15,11 +15,11 @@ Offline installer for the common Microsoft runtimes, built from official winget 
 git clone https://github.com/Dichgrem/sub-win-runtime.git
 cd sub-win-runtime
 .\build-bundle.ps1        # fetch official installers → payload/   (core ~124 MB, network needed)
-.\build-installer.ps1     # → dist\windows-runtimes-<date>.exe   (126 MB core / 444 MB with extras)
+.\build-installer.ps1     # → dist\windows-runtimes-<date>.exe   (126 MB core / ~726 MB with extras)
 ```
 
 Copy the exe to any Windows 10/11 x64 machine and double-click — pick the components you need, no network required.
-Append `-IncludeDirectX` / `-IncludeDotNet` to both scripts to bundle legacy DirectX and .NET 6/8/10 (the picker then offers them).
+Append `-IncludeDirectX` / `-IncludeDotNet` / `-IncludeWebView2` to the bundle build to add legacy DirectX, .NET 6/8/10, or the Microsoft Edge WebView2 Runtime (the picker then offers them).
 
 Already online? Use winget directly: `.\install-online.ps1`
 CI (manual trigger) builds the full payload and publishes release `v<date>` with `windows-runtimes-<date>.exe` + `.sha256`.
@@ -41,3 +41,4 @@ winget manifest (URL + SHA-256 + silent switches)
 | Visual Studio Tools for Office Runtime 4.0                    | `Microsoft.VSTOR`      |
 | Legacy DirectX 9/10/11 _(optional)_                           | `Microsoft.DirectX`    |
 | .NET 6 / 8 / 10 _(optional)_                                  | `Microsoft.DotNet.*`   |
+| Microsoft Edge WebView2 Runtime _(optional)_                  | `Microsoft.EdgeWebView2Runtime` |

@@ -15,11 +15,11 @@
 git clone https://github.com/Dichgrem/sub-win-runtime.git
 cd sub-win-runtime
 .\build-bundle.ps1        # 下载官方安装器 → payload/（核心约 124 MB，需联网）
-.\build-installer.ps1     # → dist\windows-runtimes-<日期>.exe（核心 126 MB / 含可选 444 MB）
+.\build-installer.ps1     # → dist\windows-runtimes-<日期>.exe（核心 126 MB / 含可选约 726 MB）
 ```
 
 把 exe 拷到任意 Windows 10/11 x64 机器双击即可，**无需联网**；安装时可在组件页勾选需要的组件。
-两个脚本后加 `-IncludeDirectX` / `-IncludeDotNet` 可附带 legacy DirectX 与 .NET 6/8/10（打包后组件页才会出现对应选项）。
+`build-bundle.ps1` 后加 `-IncludeDirectX` / `-IncludeDotNet` / `-IncludeWebView2` 可附带 legacy DirectX、.NET 6/8/10 与 Microsoft Edge WebView2 Runtime（打包后组件页才会出现对应选项）。
 
 目标机有网时可直接用 winget：`.\install-online.ps1`
 CI：手动触发 → 全量构建 → 自动发 Release `v<日期>`（附件 `windows-runtimes-<日期>.exe` + `.sha256`）。
@@ -41,3 +41,4 @@ winget manifest（URL + SHA-256 + 静默参数）
 | Visual Studio Tools for Office Runtime 4.0                     | `Microsoft.VSTOR`      |
 | legacy DirectX 9/10/11（可选）                                 | `Microsoft.DirectX`    |
 | .NET 6 / 8 / 10（可选）                                        | `Microsoft.DotNet.*`   |
+| Microsoft Edge WebView2 Runtime（可选）                        | `Microsoft.EdgeWebView2Runtime` |
